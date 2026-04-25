@@ -26,3 +26,26 @@ export type FaqItem = {
   question: string;
   answer: string;
 };
+
+export type AnalyzeRequestBody = {
+  resumeText: string;
+};
+
+export type AnalyzeResponse = {
+  score: number;
+  strengths: string[];
+  weaknesses: string[];
+  suggestions: string[];
+  keywordsDetected: string[];
+};
+
+export type ExtractionQuality = "good" | "medium" | "low";
+
+export type ExtractResumeResponse = {
+  text: string;
+  fileName: string;
+  chars: number;
+  quality: ExtractionQuality;
+  qualityScore: number;
+  warning?: string;
+};

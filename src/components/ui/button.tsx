@@ -1,5 +1,8 @@
+"use client";
+
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { motion } from "framer-motion";
 
 type CommonProps = {
   children: ReactNode;
@@ -12,10 +15,11 @@ type ButtonProps = CommonProps & ButtonHTMLAttributes<HTMLButtonElement> & { hre
 type LinkButtonProps = CommonProps & AnchorHTMLAttributes<HTMLAnchorElement> & { href: string };
 
 const base =
-  "inline-flex h-10 items-center justify-center rounded-md px-4 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]";
+  "inline-flex h-11 items-center justify-center rounded-lg px-6 text-sm font-semibold transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]";
 
 const variants = {
-  primary: "bg-[var(--primary)] text-[var(--primary-ink)] hover:bg-[#0b51cc]",
+  primary:
+    "bg-[var(--primary)] text-[var(--primary-ink)] shadow-md hover:bg-[var(--accent)] hover:shadow-lg",
   ghost: "bg-transparent text-[var(--foreground)] hover:bg-[var(--surface-muted)]",
   outline:
     "border border-[var(--line)] bg-[var(--surface)] text-[var(--foreground)] hover:bg-[var(--surface-muted)]",
@@ -26,9 +30,15 @@ export function Button(props: ButtonProps | LinkButtonProps) {
     const { className, children, variant = "primary", href, ...anchorProps } = props;
     const classes = cn(base, variants[variant], className);
     return (
-      <a className={classes} href={href} {...anchorProps}>
+      <motion.a 
+        whileHover={{ scale: 1.02, y: -1 }}
+        whileTap={{ scale: 0.98 }}
+        className={classes} 
+        href={href} 
+        {...anchorProps}
+      >
         {children}
-      </a>
+      </motion.a>
     );
   }
 
@@ -36,8 +46,13 @@ export function Button(props: ButtonProps | LinkButtonProps) {
   const classes = cn(base, variants[variant], className);
 
   return (
-    <button className={classes} {...buttonProps}>
+    <motion.button 
+      whileHover={{ scale: 1.02, y: -1 }}
+      whileTap={{ scale: 0.98 }}
+      className={classes} 
+      {...buttonProps}
+    >
       {children}
-    </button>
+    </motion.button>
   );
 }

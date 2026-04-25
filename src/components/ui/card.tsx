@@ -1,5 +1,8 @@
+"use client";
+
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { motion } from "framer-motion";
 
 export function Card({
   children,
@@ -9,13 +12,21 @@ export function Card({
   className?: string;
 }) {
   return (
-    <article
+    <motion.article
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-50px" }}
+      whileHover={{ 
+        y: -5,
+        boxShadow: "var(--shadow-premium-hover)",
+        transition: { duration: 0.2, ease: "easeOut" } 
+      }}
       className={cn(
-        "rounded-lg border border-[var(--line)] bg-[var(--surface)] p-6 shadow-[0_8px_24px_rgba(17,36,59,0.06)]",
+        "rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-8 shadow-premium",
         className,
       )}
     >
       {children}
-    </article>
+    </motion.article>
   );
 }

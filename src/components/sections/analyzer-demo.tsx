@@ -51,6 +51,45 @@ type ExtractionFeedback = {
   warning?: string;
 };
 
+import { motion, AnimatePresence } from "framer-motion";
+
+function AnimatedScore({ score }: { score: number }) {
+  return (
+    <div className="relative flex items-center justify-center h-32 w-32">
+      <svg className="h-full w-full" viewBox="0 0 100 100">
+        <circle
+          className="text-[var(--line)] stroke-current"
+          strokeWidth="8"
+          cx="50"
+          cy="50"
+          r="40"
+          fill="transparent"
+        ></circle>
+        <motion.circle
+          className="text-[var(--primary)] stroke-current"
+          strokeWidth="8"
+          strokeLinecap="round"
+          cx="50"
+          cy="50"
+          r="40"
+          fill="transparent"
+          initial={{ strokeDasharray: "0 251.2" }}
+          animate={{ strokeDasharray: `${(score / 100) * 251.2} 251.2` }}
+          transition={{ duration: 1.5, ease: "easeOut", delay: 0.5 }}
+        ></motion.circle>
+      </svg>
+      <motion.span 
+        initial={{ opacity: 0, scale: 0.5 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.5, delay: 1 }}
+        className="absolute text-3xl font-black text-[var(--foreground)]"
+      >
+        {score}%
+      </motion.span>
+    </div>
+  );
+}
+
 export function AnalyzerDemo() {
   const [targetRole, setTargetRole] = useState("");
   const [resumeText, setResumeText] = useState("");
@@ -417,12 +456,12 @@ export function AnalyzerDemo() {
   }
 
   return (
-    <Section id="analyzer-demo" className="py-14">
-      <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-        <div className="rounded-lg border border-[var(--line)] bg-white p-6 shadow-[0_8px_24px_rgba(17,36,59,0.06)]">
-          <h2 className="font-display text-2xl font-semibold text-[#082a55]">Try the analyzer</h2>
-          <p className="mt-2 text-sm text-[#355b85]">
-            Upload PDF or DOCX, or paste resume text to run live API-based analysis.
+    <Section id="analyzer-demo" className="py-24">
+      <div className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr]">
+        <div className="animate-in rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-8 shadow-premium" style={{ animationDelay: "0.1s" }}>
+          <h2 className="font-display text-3xl font-bold tracking-tight text-[var(--foreground)]">Run Analyzer</h2>
+          <p className="mt-2 text-base text-[var(--muted-ink)]">
+            Powered by advanced LLMs to detect ATS gaps and impact strength.
           </p>
 
           <form className="mt-5 space-y-4" onSubmit={handleSubmit}>
@@ -438,8 +477,8 @@ export function AnalyzerDemo() {
               onChange={(event) => setResumeText(event.target.value)}
             />
 
-            <div className="space-y-2">
-              <label className="block text-xs font-semibold tracking-wide text-[#0d3568]" htmlFor="resume-file">
+            <div className="space-y-3">
+              <label className="block text-xs font-bold tracking-widest text-[var(--primary)] uppercase" htmlFor="resume-file">
                 RESUME FILE (PDF or DOCX)
               </label>
               <input
@@ -457,35 +496,35 @@ export function AnalyzerDemo() {
                       : null,
                   );
                 }}
-                className="block w-full rounded-md border border-[var(--line)] bg-white px-3 py-2 text-sm text-[#355b85]"
+                className="block w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-sm text-[var(--foreground)] transition-all focus:border-[var(--primary)] focus:ring-4 focus:ring-[var(--primary)]/10"
               />
-              <p className="text-xs text-[#4d6f95]">
+              <p className="text-xs text-[var(--muted-ink)]">
                 Max {MAX_FILE_SIZE_MB}MB. Supported formats: {ALLOWED_FILE_EXTENSIONS.join(", ")}.
               </p>
               {uploadProgress !== null ? (
-                <div className="h-2 w-full overflow-hidden rounded bg-[#dce8f8]">
+                <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--surface-muted)]">
                   <div
-                    className="h-full bg-[var(--primary)] transition-all"
+                    className="h-full bg-[var(--primary)] shadow-[0_0_10px_var(--primary)] transition-all duration-300"
                     style={{ width: `${uploadProgress}%` }}
                   />
                 </div>
               ) : null}
-              {uploadMessage ? <p className="text-xs text-[#1b5b97]">{uploadMessage}</p> : null}
+              {uploadMessage ? <p className="text-xs font-medium text-[var(--primary)]">{uploadMessage}</p> : null}
             </div>
 
             {extractionFeedback ? (
-              <div className="rounded-md border border-[#c7dbf8] bg-[#eef5ff] px-3 py-2 text-xs text-[#1f4f80]">
-                <p>
-                  {extractionFeedback.source} | Quality: {extractionFeedback.quality} (
+              <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-muted)] p-4 text-xs text-[var(--foreground)]">
+                <p className="font-semibold">
+                  {extractionFeedback.source} | Quality: <span className="text-[var(--primary)] capitalize">{extractionFeedback.quality}</span> (
                   {extractionFeedback.score}/100)
                 </p>
-                {extractionFeedback.warning ? <p className="mt-1">{extractionFeedback.warning}</p> : null}
+                {extractionFeedback.warning ? <p className="mt-1 opacity-70">{extractionFeedback.warning}</p> : null}
               </div>
             ) : null}
 
             {resumeFile?.name.toLowerCase().endsWith(".pdf") ? (
-              <div className="rounded-md border border-[#d7e5f8] bg-[#f3f8ff] px-3 py-3 text-sm text-[#245b95]">
-                <p className="mb-2">
+              <div className="rounded-xl border border-[var(--primary)]/20 bg-[var(--primary)]/5 p-4 text-sm text-[var(--primary)]">
+                <p className="mb-3 font-medium">
                   PDF extraction can vary by font/encoding. If text looks broken, run OCR fallback.
                 </p>
                 <Button
@@ -493,6 +532,7 @@ export function AnalyzerDemo() {
                   variant="outline"
                   onClick={handleOcrFallbackAnalyze}
                   disabled={isLoading}
+                  className="bg-white/50"
                 >
                   {isLoading ? "Processing..." : "Run OCR Fallback"}
                 </Button>
@@ -500,21 +540,20 @@ export function AnalyzerDemo() {
             ) : null}
 
             {pendingLowQualityExtract ? (
-              <div className="space-y-2 rounded-md border border-[#f3d7a6] bg-[#fff9ef] px-3 py-3 text-sm text-[#805b1f]">
-                <p>
-                  Extraction quality is low. You can still continue, review/edit text first, or try OCR
-                  fallback for this PDF.
+              <div className="space-y-3 rounded-xl border border-[var(--champagne)]/30 bg-[var(--champagne)]/5 p-4 text-sm text-[var(--foreground)]">
+                <p className="font-medium text-[var(--champagne)]">
+                  Extraction quality is low. Review or try OCR fallback for better results.
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  <Button type="button" variant="outline" onClick={handleUseExtractedAnyway}>
-                    Use Extracted Text Anyway
+                  <Button type="button" variant="outline" onClick={handleUseExtractedAnyway} className="bg-white/50">
+                    Use Anyway
                   </Button>
-                  <Button type="button" variant="outline" onClick={handleReviewAndEdit}>
-                    Review/Edit Before Analysis
+                  <Button type="button" variant="outline" onClick={handleReviewAndEdit} className="bg-white/50">
+                    Review/Edit
                   </Button>
                   {resumeFile?.name.toLowerCase().endsWith(".pdf") ? (
-                    <Button type="button" variant="outline" onClick={handleOcrFallbackAnalyze}>
-                      Try OCR Fallback
+                    <Button type="button" variant="outline" onClick={handleOcrFallbackAnalyze} className="bg-white/50 border-[var(--primary)]/30 text-[var(--primary)]">
+                Try OCR
                     </Button>
                   ) : null}
                 </div>
@@ -530,108 +569,161 @@ export function AnalyzerDemo() {
             </Button>
 
             {error ? (
-              <p className="rounded-md border border-[#f2b8b5] bg-[#fff2f1] px-3 py-2 text-sm text-[#9d2b26]">
+              <p className="rounded-xl border border-[var(--danger-ink)]/20 bg-[var(--danger-bg)] p-4 text-sm text-[var(--danger-ink)] font-medium">
                 {error}
               </p>
             ) : null}
           </form>
         </div>
 
-        <div className="rounded-lg border border-[var(--line)] bg-[#eff6ff] p-6">
-          <h3 className="font-display text-xl font-semibold text-[#0d3568]">Analysis output</h3>
+        <div className="animate-in rounded-3xl border border-[var(--line)] bg-[var(--surface-muted)] p-8 shadow-premium" style={{ animationDelay: "0.2s" }}>
+          <h3 className="font-display text-2xl font-bold text-[var(--foreground)]">Analysis Output</h3>
           {analysis ? (
-            <div className="mt-3">
+            <div className="mt-6">
               <Button
                 type="button"
                 variant="outline"
                 onClick={downloadReport}
                 disabled={isExporting}
-                className="w-full sm:w-auto"
+                className="w-full bg-white sm:w-auto"
               >
                 {isExporting ? "Preparing Report..." : "Download PDF Report"}
               </Button>
             </div>
           ) : null}
 
-          {analysis ? (
-            <div className="mt-4 space-y-4 text-sm text-[#355b85]">
-              <div className="rounded-md bg-white px-3 py-2 text-[#113e76]">
-                Estimated ATS fit: <strong>{analysis.score}%</strong>
-              </div>
-
-              <div>
-                <p className="mb-2 text-xs font-semibold tracking-wide text-[#0d3568]">STRENGTHS</p>
-                <ul className="space-y-2">
-                  {analysis.strengths.length > 0 ? (
-                    analysis.strengths.map((item) => (
-                      <li key={item} className="rounded-md bg-white px-3 py-2">
-                        {item}
-                      </li>
-                    ))
-                  ) : (
-                    <li className="rounded-md bg-white px-3 py-2">No major strengths detected yet.</li>
-                  )}
-                </ul>
-              </div>
-
-              <div>
-                <p className="mb-2 text-xs font-semibold tracking-wide text-[#0d3568]">WEAKNESSES</p>
-                <ul className="space-y-2">
-                  {analysis.weaknesses.length > 0 ? (
-                    analysis.weaknesses.map((item) => (
-                      <li key={item} className="rounded-md bg-white px-3 py-2">
-                        {item}
-                      </li>
-                    ))
-                  ) : (
-                    <li className="rounded-md bg-white px-3 py-2">No major weaknesses detected.</li>
-                  )}
-                </ul>
-              </div>
-
-              <div>
-                <p className="mb-2 text-xs font-semibold tracking-wide text-[#0d3568]">SUGGESTIONS</p>
-                <ul className="space-y-2">
-                  {analysis.suggestions.length > 0 ? (
-                    analysis.suggestions.map((item) => (
-                      <li key={item} className="rounded-md bg-white px-3 py-2">
-                        {item}
-                      </li>
-                    ))
-                  ) : (
-                    <li className="rounded-md bg-white px-3 py-2">No suggestions available.</li>
-                  )}
-                </ul>
-              </div>
-
-              <div>
-                <p className="mb-2 text-xs font-semibold tracking-wide text-[#0d3568]">
-                  KEYWORDS DETECTED
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {analysis.keywordsDetected.length > 0 ? (
-                    analysis.keywordsDetected.map((keyword) => (
-                      <span
-                        key={keyword}
-                        className="rounded-md border border-[#c7dbf8] bg-white px-2 py-1 text-xs text-[#245b95]"
-                      >
-                        {keyword}
-                      </span>
-                    ))
-                  ) : (
-                    <span className="rounded-md bg-white px-3 py-2 text-sm">
-                      No keyword matches detected.
-                    </span>
-                  )}
+          <AnimatePresence mode="wait">
+            {analysis ? (
+              <motion.div 
+                key="results"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -20 }}
+                className="mt-8 space-y-8 text-sm"
+              >
+                <div className="flex flex-col items-center justify-center rounded-3xl bg-white p-8 shadow-premium text-center">
+                  <AnimatedScore score={analysis.score} />
+                  <p className="mt-4 text-xs font-bold tracking-widest text-[var(--muted-ink)] uppercase">Overall ATS Fit</p>
                 </div>
-              </div>
-            </div>
-          ) : (
-            <div className="mt-4 rounded-md bg-white px-3 py-2 text-sm text-[#355b85]">
-              Submit your resume text to see score, strengths, weaknesses, suggestions, and
-              keyword detection.
-            </div>
-          )}
+
+                <div className="grid gap-6">
+                  <motion.div
+                    initial={{ opacity: 0, x: -10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.2 }}
+                  >
+                    <p className="mb-4 text-xs font-bold tracking-widest text-[var(--primary)] uppercase">STRENGTHS</p>
+                    <ul className="space-y-3">
+                      {analysis.strengths.length > 0 ? (
+                        analysis.strengths.map((item, i) => (
+                          <motion.li 
+                            initial={{ opacity: 0, y: 5 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.3 + i * 0.05 }}
+                            key={item} 
+                            className="rounded-xl border border-[var(--line)] bg-white p-4 text-[var(--foreground)] shadow-sm"
+                          >
+                            {item}
+                          </motion.li>
+                        ))
+                      ) : (
+                        <li className="rounded-xl border border-[var(--line)] bg-white p-4 text-[var(--muted-ink)]">No major strengths detected yet.</li>
+                      )}
+                    </ul>
+                  </motion.div>
+
+                  <motion.div
+                    initial={{ opacity: 0, x: -10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.3 }}
+                  >
+                    <p className="mb-4 text-xs font-bold tracking-widest text-[var(--champagne)] uppercase">WEAKNESSES</p>
+                    <ul className="space-y-3">
+                      {analysis.weaknesses.length > 0 ? (
+                        analysis.weaknesses.map((item, i) => (
+                          <motion.li 
+                            initial={{ opacity: 0, y: 5 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.4 + i * 0.05 }}
+                            key={item} 
+                            className="rounded-xl border border-[var(--line)] bg-white p-4 text-[var(--foreground)] shadow-sm"
+                          >
+                            {item}
+                          </motion.li>
+                        ))
+                      ) : (
+                        <li className="rounded-xl border border-[var(--line)] bg-white p-4 text-[var(--muted-ink)]">No major weaknesses detected.</li>
+                      )}
+                    </ul>
+                  </motion.div>
+                </div>
+
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.5 }}
+                >
+                  <p className="mb-4 text-xs font-bold tracking-widest text-[var(--accent)] uppercase">SUGGESTIONS</p>
+                  <ul className="space-y-3">
+                    {analysis.suggestions.length > 0 ? (
+                      analysis.suggestions.map((item, i) => (
+                        <motion.li 
+                          initial={{ opacity: 0, y: 5 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ delay: 0.6 + i * 0.05 }}
+                          key={item} 
+                          className="rounded-xl border border-[var(--line)] bg-white p-4 text-[var(--foreground)] shadow-sm"
+                        >
+                          {item}
+                        </motion.li>
+                      ))
+                    ) : (
+                      <li className="rounded-xl border border-[var(--line)] bg-white p-4 text-[var(--muted-ink)]">No suggestions available.</li>
+                    )}
+                  </ul>
+                </motion.div>
+
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.7 }}
+                >
+                  <p className="mb-4 text-xs font-bold tracking-widest text-[var(--foreground)] uppercase">
+                    KEYWORDS DETECTED
+                  </p>
+                  <div className="flex flex-wrap gap-3">
+                    {analysis.keywordsDetected.length > 0 ? (
+                      analysis.keywordsDetected.map((keyword, i) => (
+                        <motion.span
+                          initial={{ opacity: 0, scale: 0.8 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          transition={{ delay: 0.8 + i * 0.03 }}
+                          key={keyword}
+                          className="rounded-full border border-[var(--line)] bg-white px-4 py-2 text-xs font-bold text-[var(--primary)] shadow-sm"
+                        >
+                          {keyword}
+                        </motion.span>
+                      ))
+                    ) : (
+                      <span className="rounded-xl border border-[var(--line)] bg-white p-4 text-sm text-[var(--muted-ink)]">
+                        No keyword matches detected.
+                      </span>
+                    )}
+                  </div>
+                </motion.div>
+              </motion.div>
+            ) : (
+              <motion.div 
+                key="placeholder"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="mt-8 rounded-2xl border border-[var(--line)] bg-white/50 p-6 text-center text-sm text-[var(--muted-ink)] italic"
+              >
+                Submit your resume to see advanced AI analytics here.
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
     </Section>

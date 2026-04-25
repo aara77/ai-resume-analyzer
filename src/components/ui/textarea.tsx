@@ -6,7 +6,7 @@ export function Textarea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {
     <textarea
       {...props}
       className={cn(
-        "w-full resize-none rounded-md border border-[var(--line)] bg-white px-3 py-2.5 text-sm text-[var(--foreground)] outline-none placeholder:text-[#6882a2] focus-visible:border-[var(--primary)]",
+        "w-full resize-none rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-sm text-[var(--foreground)] outline-none transition-all placeholder:text-[var(--muted-ink)]/50 focus-visible:border-[var(--primary)] focus-visible:ring-4 focus-visible:ring-[var(--primary)]/10",
         props.className,
       )}
     />

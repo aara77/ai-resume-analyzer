@@ -9,7 +9,9 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "framer-motion": "^12.38.0",
     "jspdf": "^4.2.1",
+    "lucide-react": "^1.11.0",
     "mammoth": "^1.12.0",
     "next": "16.2.4",
     "openai": "^6.34.0",
